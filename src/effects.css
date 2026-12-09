@@ -1,0 +1,108 @@
+/* Effekte & Animationen. Nur wenn das System keine reduzierte Bewegung wünscht und Effekte nicht
+   abgeschaltet sind (html[data-fx="off"]). */
+
+@keyframes fx-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fx-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fx-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes fx-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fx-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes fx-pop { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes fx-flash { 0% { background-color: color-mix(in srgb, var(--accent) 28%, var(--surface)); } 100% { background-color: var(--surface); } }
+@keyframes fx-row-flash { 0% { box-shadow: inset 4px 0 0 var(--accent); } 100% { box-shadow: inset 0 0 0 transparent; } }
+@keyframes fx-ping { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes fx-sheen { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
+@keyframes fx-drift { 0% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } 100% { background-position: 0% 0%; } }
+@keyframes fx-twinkle { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes fx-caustics { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-3%, 2%, 0) scale(1.06); } 100% { transform: translate3d(0, 0, 0) scale(1); } }
+@keyframes fx-neon { 0%, 100% { box-shadow: 0 0 0 1px rgba(255,43,214,.18), 0 0 22px rgba(255,43,214,.10); } 50% { box-shadow: 0 0 0 1px rgba(0,229,255,.22), 0 0 26px rgba(0,229,255,.12); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-fx='off']) {
+    /* Seitenwechsel: Inhalt gleitet herein, Kacheln gestaffelt */
+    #app.enter > * { animation: fx-up .38s cubic-bezier(.2, .7, .2, 1) both; }
+    #app.enter > *:nth-child(2) { animation-delay: .04s; }
+    #app.enter > *:nth-child(3) { animation-delay: .08s; }
+    #app.enter > *:nth-child(n+4) { animation-delay: .12s; }
+    #app.enter .kpis > .card { animation: fx-up .45s cubic-bezier(.2, .7, .2, 1) both; }
+    #app.enter .kpis > .card:nth-child(2) { animation-delay: .05s; }
+    #app.enter .kpis > .card:nth-child(3) { animation-delay: .10s; }
+    #app.enter .kpis > .card:nth-child(4) { animation-delay: .15s; }
+    #app.enter .kpis > .card:nth-child(5) { animation-delay: .20s; }
+    #app.enter .kpis > .card:nth-child(6) { animation-delay: .25s; }
+    #app.enter .year-grid > .card { animation: fx-up .4s ease both; animation-delay: calc(var(--i, 0) * 25ms); }
+
+    /* Diagramm: Balken wachsen aus der Nulllinie */
+    .chart path.bar { transform-box: fill-box; animation: fx-grow-y .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 12ms); }
+    .chart path.bar-plus { transform-origin: 50% 100%; }
+    .chart path.bar-minus { transform-origin: 50% 0%; }
+    .chart path.seg { transform-origin: 50% 100%; animation-name: fx-fade-up; }
+    .bar-fill { transform-origin: 0 50%; animation: fx-grow-x .7s cubic-bezier(.2, .8, .2, 1) both; }
+
+    /* Karten, Knöpfe, Navigation */
+    .card.kpi, .mini, .theme-opt { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+    .card.kpi:hover, .mini:hover { transform: translateY(-3px); box-shadow: 0 10px 28px color-mix(in srgb, var(--text) 10%, transparent); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+    .theme-opt:hover { transform: translateY(-2px); }
+    button, .btn { transition: background-color .15s, border-color .15s, color .15s, transform .08s, box-shadow .2s; }
+    button:active:not(:disabled), .btn:active { transform: scale(.96); }
+    button.primary { position: relative; overflow: hidden; }
+    button.primary::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(-120%) skewX(-20deg); pointer-events: none; }
+    button.primary:hover::after { animation: fx-sheen .7s ease; }
+    nav a { transition: background-color .2s, color .2s, box-shadow .2s; }
+    body { transition: grid-template-columns .25s ease; }
+    .sidebar nav a:hover svg { transform: scale(1.12); }
+    .sidebar nav a svg { transition: transform .15s ease, color .2s; }
+    input, select { transition: border-color .15s, box-shadow .15s, background-color .3s; }
+    .mini .cal a { transition: transform .12s ease, box-shadow .12s; }
+    .mini .cal a:hover { transform: scale(1.18); z-index: 1; }
+
+    /* Rückmeldung beim Speichern */
+    input.fx-flash { animation: fx-flash .9s ease; }
+    tr.fx-flash > td:first-child { animation: fx-row-flash 1s ease; }
+
+    /* Stempeluhr: pulsierender Status-Punkt */
+    .tag.live { position: relative; padding-left: 18px; }
+    .tag.live::before, .tag.live::after { content: ''; position: absolute; left: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: currentColor; }
+    .tag.live::after { animation: fx-ping 1.6s cubic-bezier(0, 0, .2, 1) infinite; }
+
+    /* Dialoge & Popover */
+    dialog.wizard[open] { animation: fx-pop .25s cubic-bezier(.2, .8, .2, 1); }
+    dialog.wizard[open]::backdrop { animation: fx-fade .25s ease; }
+    .theme-pop { animation: fx-pop .2s cubic-bezier(.2, .8, .2, 1); transform-origin: top right; }
+
+    /* Designwechsel: weich überblenden */
+    html.theme-fading, html.theme-fading *, html.theme-fading *::before, html.theme-fading *::after {
+      transition: background-color .45s ease, color .45s ease, border-color .45s ease, fill .45s ease, box-shadow .45s ease !important;
+    }
+
+    /* --- Design-spezifische Effekte --- */
+    /* Mitternacht: funkelnde Sterne */
+    :root[data-theme='mitternacht'] body::before {
+      content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background-image:
+        radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,.8), transparent),
+        radial-gradient(1px 1px at 120px 80px, rgba(180,220,255,.7), transparent),
+        radial-gradient(1.5px 1.5px at 200px 160px, rgba(255,255,255,.6), transparent),
+        radial-gradient(1px 1px at 300px 40px, rgba(255,255,255,.7), transparent),
+        radial-gradient(1px 1px at 360px 220px, rgba(160,200,255,.6), transparent);
+      background-size: 400px 260px; animation: fx-twinkle 5s ease-in-out infinite;
+    }
+    /* Ozean: wandernde Lichtflecken */
+    :root[data-theme='ozean'] body::before {
+      content: ''; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
+      background: radial-gradient(ellipse at 20% 10%, rgba(63,208,224,.14), transparent 45%), radial-gradient(ellipse at 80% 60%, rgba(108,182,255,.10), transparent 50%);
+      animation: fx-caustics 18s ease-in-out infinite;
+    }
+    /* Sonnenuntergang: langsam wanderndes Abendrot */
+    :root[data-theme='sonnenuntergang'] body { background-size: 220% 220%; animation: fx-drift 40s ease-in-out infinite; }
+    :root[data-theme='sonnenuntergang'] .card, :root[data-theme='sonnenuntergang'] .table-wrap, :root[data-theme='sonnenuntergang'] .pz-wrap { backdrop-filter: blur(10px); }
+    /* Neon: Leuchten */
+    :root[data-theme='neon'] .kpi .value, :root[data-theme='neon'] h1 { text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent); }
+    :root[data-theme='neon'] .card.kpi:hover { animation: fx-neon 2.4s ease-in-out infinite; }
+    :root[data-theme='neon'] .chart .bar-plus { filter: drop-shadow(0 0 4px rgba(0,213,240,.6)); }
+    :root[data-theme='neon'] .chart .bar-minus { filter: drop-shadow(0 0 4px rgba(255,77,109,.6)); }
+    :root[data-theme='neon'] .sidebar nav a.active { box-shadow: 0 0 14px rgba(255,43,214,.35); }
+  }
+}
+
+/* Glas-Effekt der Kopfzeile etwas stärker, unabhängig von Bewegung */
+.topbar { backdrop-filter: blur(14px) saturate(1.4); }

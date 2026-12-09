@@ -1,0 +1,149 @@
+/* 10 auswählbare Designs. Jedes Design setzt dieselben Variablen; "Automatisch" (kein data-theme)
+   folgt dem Hell/Dunkel-Modus des Systems (siehe styles.css). */
+
+/* Gemeinsame Projektfarben für dunkle Designs */
+:root[data-theme='dunkel'], :root[data-theme='mitternacht'], :root[data-theme='neon'], :root[data-theme='kontrast'], :root[data-theme='wald'], :root[data-theme='ozean'], :root[data-theme='sonnenuntergang'] {
+  color-scheme: dark;
+  --pc0: #338ced; --pc1: #e76624; --pc2: #00a888; --pc3: #d28e05; --pc4: #e24d8b; --pc5: #0aac23; --pc6: #9887ef; --pc7: #eb6263;
+}
+:root[data-theme='hell'], :root[data-theme='papier'], :root[data-theme='lavendel'] {
+  color-scheme: light;
+  --pc0: #257de0; --pc1: #f47230; --pc2: #00b894; --pc3: #f2a600; --pc4: #ee7fac; --pc5: #008a17; --pc6: #6a4ce2; --pc7: #ec4647;
+}
+
+/* 1 · Hell – klar und neutral */
+:root[data-theme='hell'] {
+  --bg: #f7f7f5; --bg-image: none; --surface: #ffffff; --surface-2: #f1f1ef; --line: #e4e4e1;
+  --text: #191919; --text-2: #666666; --accent: #1f6feb; --on-accent: #fff;
+  --plus: #257de0; --minus: #ec4647; --mid: #efefef;
+  --holiday: #fde7e7; --holiday-ink: #b42323; --school: #e6f0fd; --school-ink: #1d5bb5;
+  --vacation: #e5f6ea; --vacation-ink: #17772f; --sick: #fff3d6; --sick-ink: #8a5a00; --weekend: #f4f4f2;
+  --radius: 10px; --shadow: none; --glow: none;
+}
+
+/* 2 · Dunkel – ruhig für abends */
+:root[data-theme='dunkel'] {
+  --bg: #111111; --bg-image: none; --surface: #191919; --surface-2: #222222; --line: #2e2e2e;
+  --text: #efefef; --text-2: #9c9c9c; --accent: #4b8ef5; --on-accent: #fff;
+  --plus: #338ced; --minus: #eb6263; --mid: #383838;
+  --holiday: #3a1f1f; --holiday-ink: #f19a9a; --school: #1a2a40; --school-ink: #8db8f2;
+  --vacation: #183222; --vacation-ink: #8ad79c; --sick: #3a2f12; --sick-ink: #f0c66b; --weekend: #1d1d1d;
+  --radius: 10px; --shadow: none; --glow: none;
+}
+
+/* 3 · Mitternacht – tiefes Blau mit Türkis */
+:root[data-theme='mitternacht'] {
+  --bg: #0b1220; --bg-image: none; --surface: #111a2e; --surface-2: #18233b; --line: #24314d;
+  --text: #e6edf7; --text-2: #8a9bb8; --accent: #38bdf8; --on-accent: #04111d;
+  --plus: #4ea8ff; --minus: #ff6b81; --mid: #24314d;
+  --holiday: #3a1d2a; --holiday-ink: #ff9fb2; --school: #10304a; --school-ink: #7cc8ff;
+  --vacation: #113524; --vacation-ink: #7ee2a8; --sick: #3a3012; --sick-ink: #f5c869; --weekend: #0e1628;
+  --radius: 12px; --shadow: 0 1px 0 rgba(255,255,255,.03) inset; --glow: none;
+}
+
+/* 4 · Papier – Packpapier, Serifenschrift, Tintenblau (ohne Weiß) */
+:root[data-theme='papier'] {
+  --bg: #e6dcc8; --bg-image: none; --surface: #f1e8d7; --surface-2: #e3d6bf; --line: #cfbfa3;
+  --text: #2b2118; --text-2: #6e604d; --accent: #1f4e79; --on-accent: #f6efe2;
+  --plus: #1f63ad; --minus: #b3352a; --mid: #d8cab0;
+  --holiday: #efcfc2; --holiday-ink: #8e2617; --school: #d5dde3; --school-ink: #1f4e79;
+  --vacation: #d7e1c5; --vacation-ink: #3a6420; --sick: #ecdcb4; --sick-ink: #7a560a; --weekend: #e6dac4;
+  --radius: 4px; --shadow: 0 1px 2px rgba(60,40,20,.10); --glow: none;
+  --font: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+
+/* 5 · Wald – dunkles Tannengrün mit Moos */
+:root[data-theme='wald'] {
+  --bg: #0e1a13; --bg-image: radial-gradient(circle at 80% -10%, rgba(108,195,138,.12), transparent 45%);
+  --surface: #15251b; --surface-2: #1c3124; --line: #284232;
+  --text: #e4efe6; --text-2: #93ab99; --accent: #6cc38a; --on-accent: #0b1a10;
+  --plus: #5aa9ff; --minus: #ff7a6e; --mid: #284232;
+  --holiday: #3b1d1a; --holiday-ink: #ffab9f; --school: #16304a; --school-ink: #8cc4ff;
+  --vacation: #1d4228; --vacation-ink: #9ee6b1; --sick: #3a3114; --sick-ink: #f1cc6c; --weekend: #122019;
+  --radius: 12px; --shadow: 0 1px 0 rgba(255,255,255,.03) inset; --glow: none;
+}
+
+/* 6 · Ozean – Tiefsee-Petrol mit Türkis */
+:root[data-theme='ozean'] {
+  --bg: #062631; --bg-image: linear-gradient(180deg, #073444 0%, #05202a 100%);
+  --surface: #0b3442; --surface-2: #104252; --line: #1b5163;
+  --text: #e2f5f8; --text-2: #8fb8c3; --accent: #3fd0e0; --on-accent: #032029;
+  --plus: #6cb6ff; --minus: #ff7b8c; --mid: #1b5163;
+  --holiday: #47202c; --holiday-ink: #ffb0bd; --school: #0f3f63; --school-ink: #9fd3ff;
+  --vacation: #0f4a3c; --vacation-ink: #8ef0c9; --sick: #423814; --sick-ink: #f6d272; --weekend: #082d3a;
+  --radius: 14px; --shadow: 0 6px 20px rgba(0,0,0,.18); --glow: none;
+}
+
+/* 7 · Sonnenuntergang – Abendrot: Pflaume → Weinrot, warme Akzente, runde Schrift */
+:root[data-theme='sonnenuntergang'] {
+  --bg: #2a1230; --bg-image: linear-gradient(160deg, #2b1238 0%, #4a1a3d 45%, #7a2e3a 80%, #a8503a 100%);
+  --surface: rgba(38, 14, 40, .78); --surface-2: rgba(70, 26, 58, .7); --line: rgba(255, 170, 140, .18);
+  --text: #fff0e8; --text-2: #e0b2a8; --accent: #ff8a5c; --on-accent: #2a0d10;
+  --plus: #7cc4ff; --minus: #ff6b81; --mid: rgba(255,170,140,.18);
+  --holiday: rgba(255, 90, 110, .22); --holiday-ink: #ffc0c8; --school: rgba(124, 160, 255, .2); --school-ink: #c4d4ff;
+  --vacation: rgba(110, 220, 150, .2); --vacation-ink: #b5f5c8; --sick: rgba(255, 200, 90, .2); --sick-ink: #ffe0a0; --weekend: rgba(20, 6, 22, .35);
+  --radius: 18px; --shadow: 0 10px 30px rgba(20, 0, 20, .35); --glow: 0 4px 18px rgba(255, 138, 92, .45);
+  --font: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', 'Varela Round', 'Segoe UI', sans-serif;
+}
+
+/* 8 · Neon – dunkel mit Leuchtfarben */
+:root[data-theme='neon'] {
+  --bg: #07060d;
+  --bg-image: radial-gradient(circle at 12% 0%, rgba(255,43,214,.16), transparent 42%), radial-gradient(circle at 88% 100%, rgba(0,229,255,.13), transparent 42%);
+  --surface: #110f1c; --surface-2: #1a1730; --line: #2c2650;
+  --text: #f2eaff; --text-2: #9d93c4; --accent: #ff2bd6; --on-accent: #16001e;
+  --plus: #00d5f0; --minus: #ff4d6d; --mid: #2c2650;
+  --holiday: #3a0f2c; --holiday-ink: #ff8ad8; --school: #0c2a3a; --school-ink: #6fe9ff;
+  --vacation: #0f3324; --vacation-ink: #5dffb0; --sick: #3a2d0c; --sick-ink: #ffd36b; --weekend: #0d0b18;
+  --radius: 12px; --shadow: 0 0 0 1px rgba(255,43,214,.10), 0 10px 30px rgba(120,0,160,.18); --glow: 0 0 18px rgba(255,43,214,.55);
+}
+
+/* 9 · Lavendel – getöntes Flieder, ohne Weiß */
+:root[data-theme='lavendel'] {
+  --bg: #d9cfee; --bg-image: linear-gradient(180deg, #ddd3f1 0%, #d2c6ea 100%);
+  --surface: #e9e2f7; --surface-2: #ddd3f0; --line: #c6b8e3;
+  --text: #241c3b; --text-2: #5f5384; --accent: #6a46d4; --on-accent: #fff;
+  --plus: #2f5fd0; --minus: #c4324b; --mid: #d3c8ec;
+  --holiday: #f1cfd9; --holiday-ink: #962139; --school: #d3d9f6; --school-ink: #34459e;
+  --vacation: #d1ead8; --vacation-ink: #22663a; --sick: #f0e2bd; --sick-ink: #77540a; --weekend: #ded5f0;
+  --radius: 14px; --shadow: 0 2px 12px rgba(70,40,150,.10); --glow: none;
+}
+
+/* 10 · Kontrast – maximal lesbar (Barrierefreiheit) */
+:root[data-theme='kontrast'] {
+  --bg: #000000; --bg-image: none; --surface: #000000; --surface-2: #141414; --line: #8a8a8a;
+  --text: #ffffff; --text-2: #e2e2e2; --accent: #ffd400; --on-accent: #000;
+  --plus: #4db8ff; --minus: #ff7070; --mid: #333;
+  --holiday: #3d0000; --holiday-ink: #ffc2c2; --school: #002b4d; --school-ink: #b3ddff;
+  --vacation: #003d1a; --vacation-ink: #a8ffc8; --sick: #3d3000; --sick-ink: #ffe680; --weekend: #0c0c0c;
+  --radius: 6px; --shadow: none; --glow: none;
+}
+:root[data-theme='kontrast'] input:focus, :root[data-theme='kontrast'] select:focus, :root[data-theme='kontrast'] button:focus-visible, :root[data-theme='kontrast'] a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:root[data-theme='kontrast'] .sidebar nav a.active { box-shadow: 0 0 0 2px var(--accent); }
+
+/* Design-Auswahl */
+.theme-btn { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; flex: none; }
+.theme-btn svg { width: 18px; height: 18px; }
+.theme-pop { position: fixed; z-index: 60; top: 54px; right: 16px; width: min(380px, calc(100vw - 24px)); background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+@supports (backdrop-filter: blur(1px)) { .theme-pop { background: color-mix(in srgb, var(--surface) 96%, transparent); backdrop-filter: blur(12px); } }
+.theme-pop h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.theme-opt { display: grid; gap: 6px; padding: 6px; border-radius: 10px; border: 2px solid transparent; background: transparent; text-align: left; font-size: 12px; color: var(--text); }
+.theme-opt:hover { background: var(--surface-2); }
+.theme-opt.on { border-color: var(--accent); }
+.theme-prev { height: 46px; border-radius: 7px; border: 1px solid rgba(128,128,128,.3); display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; overflow: hidden; }
+.theme-prev i { border-radius: 3px; display: block; }
+.theme-prev i:nth-child(3) { grid-column: 1 / -1; height: 6px; }
+
+/* Schnellwahl in der Kopfzeile */
+.theme-quick { position: relative; display: inline-flex; align-items: center; flex: none; }
+.theme-quick .theme-dot { position: absolute; left: 10px; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); pointer-events: none; }
+.theme-quick select { font-size: 12px; padding: 5px 26px 5px 28px; border-radius: 99px; background-color: var(--surface); color: var(--text); border: 1px solid var(--line); cursor: pointer; max-width: 160px; }
+.theme-quick select:hover { border-color: var(--text-2); }
+@media (max-width: 640px) {
+  .theme-quick select { max-width: 120px; font-size: 13px; padding-left: 26px; }
+  .theme-btn { display: none; }
+}
+
+.fx-toggle { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--text); cursor: pointer; }
+.fx-toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
