@@ -27,6 +27,40 @@ describe('Drei-Wege-Abgleich', () => {
     expect(merged).toEqual({ a: { v: 2, updatedAt: 5 }, b: { v: 7, updatedAt: 4 }, c: { v: 3, updatedAt: 9 }, e: { v: 1 } });
     expect(conflicts).toBe(1);
   });
+
+  const t0 = { uid: '1', title: 'Alt', priority: 3, typeUid: 'x', statusId: 'arbeit', assigneeUid: 'anna', tags: ['a', 'b'], fields: { raum: '1', system: 'PC' }, lastActivityAt: '2026-01-01', updatedAt: 1 };
+  const both = (l: object, r: object) => {
+    const go = (a: object, b: object) => merge3({ 'T:1': t0 }, { 'T:1': { ...t0, ...a } }, { 'T:1': { ...t0, ...b } });
+    const res = go(l, r);
+    expect(go(r, l).merged['T:1']).toEqual({ ...res.merged['T:1'], tags: expect.arrayContaining(res.merged['T:1'].tags as string[]) }); // Reihenfolge der Geräte egal
+    return { t: res.merged['T:1'], conflicts: res.conflicts };
+  };
+
+  it('Ticket: verschiedene Felder bleiben auf beiden Seiten erhalten', () => {
+    const { t, conflicts } = both(
+      { priority: 1, tags: ['a', 'b', 'c'], fields: { raum: '2', system: 'PC' }, lastActivityAt: '2026-01-02', updatedAt: 2 },
+      { assigneeUid: undefined, tags: ['b', 'd'], fields: { raum: '1', system: 'Netz' }, lastActivityAt: '2026-01-03', updatedAt: 3 },
+    );
+    expect(t).toMatchObject({ priority: 1, fields: { raum: '2', system: 'Netz' }, lastActivityAt: '2026-01-03', updatedAt: 3 });
+    expect(t.assigneeUid).toBeUndefined();
+    expect([...(t.tags as string[])].sort()).toEqual(['b', 'c', 'd']);
+    expect(conflicts).toBe(0);
+  });
+
+  it('Ticket: dasselbe Feld → neuere Änderung; Status, Typ und SLA-Uhr bleiben zusammen', () => {
+    const { t, conflicts } = both(
+      { title: 'L', statusId: 'geloest', resolvedAt: '2026-01-02', priority: 1, updatedAt: 2 },
+      { title: 'R', statusId: 'wartet', slaPausedSince: '2026-01-03', updatedAt: 3 },
+    );
+    expect(t).toMatchObject({ title: 'R', statusId: 'wartet', slaPausedSince: '2026-01-03', priority: 1 });
+    expect(t.resolvedAt).toBeUndefined();
+    expect(conflicts).toBe(1);
+  });
+
+  it('Workflows bleiben ganze Datensätze', () => {
+    const { merged } = merge3({ 'W:1': { name: 'a', initial: 'x' } }, { 'W:1': { name: 'b', initial: 'x', updatedAt: 2 } }, { 'W:1': { name: 'a', initial: 'y', updatedAt: 3 } });
+    expect(merged['W:1']).toEqual({ name: 'a', initial: 'y', updatedAt: 3 });
+  });
 });
 
 describe('Team-Sync über den Cloud-Ordner', () => {
@@ -71,6 +105,23 @@ describe('Team-Sync über den Cloud-Ordner', () => {
       expect((await d.tickets.get(t.uid))!.title).toBe('Titel Bert');
       expect((await d.tickets.toArray()).map((x) => x.key).sort()).toEqual(['A-1', 'A-2', 'B-1']);
     }
+  });
+
+  it('gleichzeitig Priorität und Bearbeiter geändert: beides kommt auf beiden Geräten an', async () => {
+    const { store } = cloud();
+    const pc = await team('generic', 'A');
+    const t = await createTicket({ typeUid: pc.types[0].uid, title: 'Server' }, { user: pc.anna }, pc.d);
+    await sync(store, pc.d, 'PC');
+    const lap = new AppDB(`f-${Math.random()}`);
+    await sync(store, lap, 'Laptop');
+    await updateTicket(t.uid, { priority: 1 }, { user: pc.anna }, pc.d);
+    await tick();
+    await updateTicket(t.uid, { assigneeUid: pc.bert.uid }, { user: pc.bert }, lap);
+    await sync(store, pc.d, 'PC');
+    await sync(store, lap, 'Laptop');
+    await sync(store, pc.d, 'PC');
+    for (const d of [pc.d, lap]) expect(await d.tickets.get(t.uid)).toMatchObject({ priority: 1, assigneeUid: pc.bert.uid });
+    expect((await sync(store, lap, 'Laptop')).pushed).toBe(false); // Ruhe nach dem Abgleich
   });
 
   it('Löschen wird als Markierung übertragen', async () => {

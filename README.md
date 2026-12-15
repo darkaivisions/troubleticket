@@ -39,8 +39,11 @@ Dann liegt im Ordner nur verschlüsselter Text; das Passwort muss jedes Teammitg
 
 - Jede Person öffnet die App auf dem eigenen Gerät und wählt denselben Cloud-Ordner.
 - Eigene Änderungen werden nach wenigen Sekunden geschrieben, fremde regelmäßig und beim Zurückkehren ins Fenster geholt.
-- Ändern zwei Personen gleichzeitig **dasselbe Feld**, gewinnt die neuere Änderung. Kommentare und Verlauf sind
-  davon nie betroffen.
+- Ändern zwei Personen gleichzeitig **verschiedene Felder** eines Tickets, bleiben beide Änderungen erhalten. Bei
+  **demselben Feld** gewinnt die neuere; Status, Typ und SLA-Uhr zählen dabei als ein Feld. Kommentare und Verlauf
+  sind davon nie betroffen.
+- Workflows, Regeln und andere Einstellungen werden als Ganzes abgeglichen: die neuere Fassung gilt. Dasselbe gilt
+  für Konfliktkopien, die das Cloud-Programm anlegt.
 - Zeitgesteuerte Regeln (SLA, Stillstand, täglich) laufen auf jedem Gerät, auf dem sie eingeschaltet sind;
   Markierungen im Verlauf verhindern doppelte Ausführung weitgehend. Am besten übernimmt das ein Gerät, das tagsüber läuft.
 - Gelöschte Tickets landen im Papierkorb (Verwaltung) und lassen sich wiederherstellen.

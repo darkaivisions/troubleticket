@@ -9,7 +9,8 @@ import { L } from '../i18n';
 //   Cloud  = aktueller Inhalt der Sync-Datei
 //   - nur eine Seite hat geändert  → diese Änderung gilt (auch Löschungen)
 //   - beide haben gleich geändert  → nichts zu tun
-//   - beide haben verschieden geändert (Konflikt) → die neuere Änderung gilt; Ändern schlägt Löschen
+//   - beide haben verschieden geändert → Tickets und Benutzer werden Feld für Feld zusammengeführt;
+//     bei demselben Feld (und bei allen anderen Datensätzen) gilt die neuere Änderung; Ändern schlägt Löschen
 // Schutz: vor jeder Übernahme aus der Cloud wird eine Sicherung angelegt; würde der Sync viele
 // Einträge löschen, wird erst nachgefragt; eine unlesbare Cloud-Datei wird nie überschrieben.
 import Dexie from 'dexie';
@@ -65,6 +66,57 @@ export interface MergeResult {
   conflicts: number;
 }
 
+const sameValue = (a: unknown, b: unknown) => canon({ v: a }) === canon({ v: b });
+
+/** Felder, die nur zusammen einen gültigen Stand ergeben (Status gehört zum Workflow des Typs, SLA-Uhr zum Status). */
+const STATUS_FIELDS = ['typeUid', 'statusId', 'resolvedAt', 'slaPausedMs', 'slaPausedSince'];
+const isPlain = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v);
+/** Workflows, Regeln usw. sind in sich verzahnt und bleiben deshalb ganze Datensätze. */
+const mergesByField = (key: string) => key.startsWith('T:') || key.startsWith('U:');
+
+/** Beide Seiten haben denselben Datensatz geändert: je Feld gilt die Seite, die es geändert hat, sonst die neuere. */
+function mergeFields(b: Rec, l: Rec, r: Rec, ticket: boolean): { out: Rec; conflict: boolean } {
+  const remoteNewer = (r.updatedAt ?? 0) > (l.updatedAt ?? 0);
+  const newer = remoteNewer ? r : l;
+  const out: Rec = {};
+  let conflict = false;
+  const put = (target: Rec, k: string, v: unknown) => {
+    if (v !== undefined) target[k] = v;
+  };
+  const pick = (bo: Rec, lo: Rec, ro: Rec, keys: string[]): Rec => {
+    const unchanged = (o: Rec) => keys.every((k) => sameValue(o[k], bo[k]));
+    if (unchanged(ro)) return lo;
+    if (unchanged(lo)) return ro;
+    if (!keys.every((k) => sameValue(lo[k], ro[k]))) conflict = true;
+    return remoteNewer ? ro : lo;
+  };
+  const groups = ticket ? [STATUS_FIELDS] : [];
+  const special = new Set(['updatedAt', ...(ticket ? [...STATUS_FIELDS, 'tags', 'fields', 'lastActivityAt', 'firstResponseAt', 'deleted'] : [])]);
+  for (const k of new Set([...Object.keys(b), ...Object.keys(l), ...Object.keys(r)])) if (!special.has(k)) groups.push([k]);
+  for (const keys of groups) {
+    const side = pick(b, l, r, keys);
+    for (const k of keys) put(out, k, side[k]);
+  }
+  if (ticket) {
+    // Schlagwörter: Ergänzungen beider Seiten behalten, Entferntes bleibt entfernt
+    const list = (o: Rec) => (Array.isArray(o.tags) ? (o.tags as string[]) : []);
+    const [bt, lt, rt] = [list(b), list(l), list(r)];
+    out.tags = [...new Set([...lt, ...rt])].filter((x) => (lt.includes(x) && rt.includes(x)) || !bt.includes(x));
+    // Eigene Felder einzeln
+    const [bf, lf, rf] = [b, l, r].map((o) => (isPlain(o.fields) ? o.fields : {}));
+    const fields: Rec = {};
+    for (const k of new Set([...Object.keys(bf), ...Object.keys(lf), ...Object.keys(rf)])) put(fields, k, pick(bf, lf, rf, [k])[k]);
+    out.fields = fields;
+    const times = (k: string) => [l[k], r[k]].filter((x): x is string => typeof x === 'string').sort();
+    put(out, 'lastActivityAt', times('lastActivityAt').at(-1));
+    put(out, 'firstResponseAt', times('firstResponseAt')[0]);
+    // Wie bisher: eine spätere Bearbeitung holt ein gelöschtes Ticket zurück und umgekehrt
+    put(out, 'deleted', newer.deleted);
+  }
+  out.updatedAt = Math.max(l.updatedAt ?? 0, r.updatedAt ?? 0);
+  return { out, conflict };
+}
+
 /** Drei-Wege-Abgleich je Schlüssel. */
 export function merge3(base: Records, local: Records, remote: Records): MergeResult {
   const merged: Records = {};
@@ -78,7 +130,11 @@ export function merge3(base: Records, local: Records, remote: Records): MergeRes
     if (same(l, r)) out = l ?? r;
     else if (same(l, b)) out = r; // nur Cloud hat geändert
     else if (same(r, b)) out = l; // nur lokal geändert
-    else {
+    else if (b && l && r && mergesByField(k)) {
+      const m = mergeFields(b, l, r, k.startsWith('T:'));
+      if (m.conflict) conflicts++;
+      out = m.out;
+    } else {
       conflicts++;
       if (!l) out = r; // Ändern schlägt Löschen
       else if (!r) out = l;
