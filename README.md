@@ -1,85 +1,77 @@
 # TroubleTicket
 
-Ein schlankes, vollwertiges Ticketsystem, das **komplett im Browser** läuft – eine einzige HTML-Datei, kein Server,
-keine Installation. Teams teilen ihre Tickets über einen gemeinsamen **Cloud-Ordner** (OneDrive, Nextcloud, Dropbox …).
+🇬🇧 English · 🇩🇪 [Deutsche Version](README.de.md)
 
-*English summary below.*
+**A complete ticket system in a single HTML file.** No server, no installation, no account. Teams share their tickets through a cloud folder they already have (OneDrive, Nextcloud, Dropbox …).
 
-## Start
+![Dashboard](screenshots/dashboard.png)
 
-- `release/TroubleTicket.html` per Doppelklick in **Chrome oder Edge** öffnen (offline lauffähig).
-- Der Einrichtungsassistent führt durch: **neues Team** (mit Vorlage), **bestehendem Team beitreten**
-  (Cloud-Ordner wählen) oder **Sicherungsdatei laden**.
-- Vorlagen: IT-Helpdesk, Kundenservice, Haustechnik/Facility, Allgemein – jeweils mit Ticket-Typen, Feldern,
-  Workflows, SLA und Beispielregeln. Alles lässt sich danach ändern.
-
-## Funktionen
-
-| Bereich | Was es kann |
-|---|---|
-| **Dashboard** | Offen, mir zugewiesen, nicht zugewiesen, SLA, heute erledigt; Eingang vs. erledigt je Woche; Verteilung nach Status, Priorität, Typ, Bearbeiter; älteste offene Tickets |
-| **Tickets** | Ansichten (Mir zugewiesen, Alle offenen, SLA gefährdet …), Filter, eigene gespeicherte Ansichten, Sammelaktionen, CSV-Export, Tastatur `j`/`k`/`Enter`/`c`/`/` |
-| **Board** | Spalten = Workflow-Status; Karten ziehen führt den passenden Übergang aus (nur erlaubte Ziele leuchten auf) |
-| **Ticket** | Statusknöpfe = erlaubte Übergänge, Felder inline bearbeiten, Verlauf, öffentliche Antworten und interne Notizen, `@Erwähnungen`, SLA-Uhr, Schlagwörter |
-| **Rollen** | Admin · Bearbeiter · Melder (sieht nur eigene Meldungen) · Leser; optional PIN je Profil |
-| **Workflows** | Grafischer Editor: Status ziehen, Übergang vom Griff auf einen anderen Status ziehen, Rollen/Pflichtfelder/Kommentarpflicht je Übergang, Prüfung live, Rückgängig, Zoom |
-| **Automatisierung** | „Wenn Ereignis und Bedingungen, dann Aktionen“: zuweisen (Person, Gruppe, reihum, geringste Last), Status/Feld/Schlagwort setzen, Kommentar/Notiz mit Platzhaltern, benachrichtigen, Folgeticket. Zeitgesteuert: SLA-Warnung/-Verletzung, Stillstand, täglich. Testlauf und Protokoll je Regel |
-| **SLA** | Reaktions- und Lösungszeit je Priorität, Geschäftszeiten mit Feiertagen je Bundesland, Pause im Status „wartend“ |
-| **Team-Sync** | Drei-Wege-Abgleich über eine Datei im Cloud-Ordner; Kommentare sind eigene Datensätze und gehen nie verloren; Ticketnummern mit Gerätekürzel (`A-17`, `B-3`) – nie doppelt, auch offline |
-| **Sonstiges** | Glocke mit Benachrichtigungen (optional Desktop), Befehlspalette `Strg+K`, Minimal-Ansicht `Alt+M`, automatische Sicherungen mit Verlauf, Verschlüsselung (AES-GCM) der Cloud-Datei, Designs hell/dunkel/…, Deutsch/Englisch |
-
-## Wichtig zur Sicherheit
-
-**Rollen und PIN sind eine Ordnung im Team, keine Zugriffssicherheit.** Wer die Datei im Cloud-Ordner lesen kann,
-kann alle Daten lesen – egal welche Rolle er in der App hat. Echte Abschottung braucht getrennte Ordner.
-Gegen neugierige Cloud-Anbieter hilft die optionale **Verschlüsselung** (Einstellungen → Verschlüsselung):
-Dann liegt im Ordner nur verschlüsselter Text; das Passwort muss jedes Teammitglied kennen.
-
-## Wie die Zusammenarbeit funktioniert
-
-- Jede Person öffnet die App auf dem eigenen Gerät und wählt denselben Cloud-Ordner.
-- Eigene Änderungen werden nach wenigen Sekunden geschrieben, fremde regelmäßig und beim Zurückkehren ins Fenster geholt.
-- Ändern zwei Personen gleichzeitig **verschiedene Felder** eines Tickets, bleiben beide Änderungen erhalten. Bei
-  **demselben Feld** gewinnt die neuere; Status, Typ und SLA-Uhr zählen dabei als ein Feld. Kommentare und Verlauf
-  sind davon nie betroffen.
-- Workflows, Regeln und andere Einstellungen werden als Ganzes abgeglichen: die neuere Fassung gilt. Dasselbe gilt
-  für Konfliktkopien, die das Cloud-Programm anlegt.
-- Zeitgesteuerte Regeln (SLA, Stillstand, täglich) laufen auf jedem Gerät, auf dem sie eingeschaltet sind;
-  Markierungen im Verlauf verhindern doppelte Ausführung weitgehend. Am besten übernimmt das ein Gerät, das tagsüber läuft.
-- Gelöschte Tickets landen im Papierkorb (Verwaltung) und lassen sich wiederherstellen.
-
-## Entwicklung
-
-```bash
-npm install
-npm run dev     # Entwicklungsserver
-npm test        # vitest (Workflows, Regeln, SLA, Rechte, Abfragen, Sync zweier Geräte, Krypto, Sicherungen)
-npm run build   # Typprüfung + release/TroubleTicket.html
-```
-
-Technik: Vite, TypeScript ohne Framework, Dexie (IndexedDB), `vite-plugin-singlefile`.
-
-```
-src/db/        Schema, Vorlagen, Grunddaten
-src/logic/     Tickets (einzige Schreibstelle), Workflow, Regel-Engine, SLA, Rechte, Abfragen, Benachrichtigungen, Sitzung
-src/io/        Cloud-Sync, Sicherungen, Verschlüsselung, Export
-src/components Workflow-Editor, Filter, Diagramme, Befehlspalette, Kopfzeile
-src/views/     Dashboard, Liste, Board, Ticket, Neu, Anmeldung, Einstellungen, Assistent, Verwaltung
-```
-
-Noch nicht enthalten: Dateianhänge, E-Mail-Eingang.
+> All screenshots show made-up sample data in the German interface. The app is available in English and German.
+>
+> **Status: early version.** Team sync is covered by automated tests but has not yet been tried with real devices and cloud folders. Back up regularly. See [Known limits](#known-limits).
 
 ---
 
-## English summary
+## Quick start
 
-TroubleTicket is a lean but complete ticket system that runs entirely in the browser from a single HTML file.
-Teams collaborate through a shared cloud folder (three-way merge sync, conflict-free per-device ticket numbers,
-append-only comments). It includes a dashboard, list/board views, roles (admin, agent, reporter, viewer),
-a graphical workflow editor, an event/rule automation engine with SLA and time triggers, notifications,
-a command palette (`Ctrl+K`), backups and optional AES-GCM encryption. Switch the language in Settings.
+1. **Download [`TroubleTicket.html`](TroubleTicket.html)** (use the “Download raw file” button).
+2. **Double-click it** and open it in Chrome or Edge. It works offline.
+3. The setup wizard lets you start a new team, join an existing one or load a backup. Tick the sample data box to try things out.
 
-**Roles and PINs organise work within a team; they are not access control.** Anyone who can read the cloud folder
-can read the data. Use encryption to protect it from the cloud provider.
+Templates: IT help desk, customer service, facility management, generic.
 
-Open `release/TroubleTicket.html` in Chrome or Edge. Develop with `npm install`, `npm run dev`, `npm test`, `npm run build`.
+---
+
+## Features
+
+- **Tickets**: custom fields, public replies and internal notes, `@mentions`, tags, full history.
+- **List and board**: filters, saved views, bulk actions, keyboard control, CSV export, drag cards between allowed statuses.
+- **Dashboard**: open tickets, SLA state, created vs. resolved, load per person.
+- **Workflow editor**: draw statuses and transitions; set roles, required fields and comments per step.
+- **Automation**: “when, and, then” rules with time triggers, round-robin or least-load assignment, and a dry run.
+- **SLA**: response and resolution times per priority, business hours and German public holidays.
+- **Team sync**: one file in a shared folder. Simultaneous changes to different fields of a ticket are merged; for the same field the newer change wins.
+- **Backups** with version history and optional AES-256 encryption.
+- 11 themes, command palette (`Ctrl+K`), usable on a phone.
+
+---
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Board](screenshots/board.png) **Board** | ![Ticket](screenshots/ticket.png) **Ticket with history and SLA** |
+| ![Workflow](screenshots/workflow.png) **Workflow editor** | ![Rule](screenshots/regel.png) **Automation rule** |
+| ![List](screenshots/tickets.png) **Ticket list** | ![Dark](screenshots/dashboard-dunkel.png) **Dark theme** |
+| ![Setup](screenshots/einrichtung.png) **Setup wizard** | <img src="screenshots/handy.png" alt="Phone view" width="240"> **On a phone** |
+
+---
+
+## Privacy & security
+
+- Data stays in your browser and in the folder you choose. There is no server.
+- **Roles and PINs organise work; they are not access control.** Anyone who can read the cloud folder can read all data.
+- Optional encryption protects the cloud file, backup files and exports from the cloud provider. Everyone in the team needs the password; without it the data cannot be recovered.
+
+## Known limits
+
+- Team sync needs Chrome or Edge on a computer.
+- No file attachments, no incoming or outgoing email.
+- Due dates can be set but not filtered, and there are no reminders.
+- If the cloud program creates a conflict copy, the newer version of each ticket wins as a whole. Comments are kept.
+- CSV export: Excel may run text starting with `=` as a formula.
+
+## Development
+
+```sh
+npm install
+npm run dev      # development server
+npm test         # unit tests
+npm run build    # type check + TroubleTicket.html
+```
+
+Vite, TypeScript without a framework, [Dexie](https://dexie.org) (IndexedDB).
+
+## License
+
+[MIT](LICENSE)

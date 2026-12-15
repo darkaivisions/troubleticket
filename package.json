@@ -2,10 +2,11 @@
   "name": "troubleticket",
   "private": true,
   "version": "1.0.0",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && mv release/index.html release/TroubleTicket.html",
+    "build": "tsc --noEmit && vite build && mv release/index.html release/TroubleTicket.html && cp release/TroubleTicket.html TroubleTicket.html",
     "preview": "vite preview",
     "test": "vitest run"
   },
