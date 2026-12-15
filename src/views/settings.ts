@@ -226,6 +226,17 @@ export async function settingsView(root: HTMLElement): Promise<void> {
       s.user.role === 'admin' ? section(L('Einrichtung', 'Setup'), '', h('button', { onclick: async () => {
         const { openSetupWizard } = await import('./setupWizard');
         openSetupWizard(true);
-      } }, L('✨ Einrichtungsassistent erneut öffnen', '✨ Open setup wizard again'))) : ''),
+      } }, L('✨ Einrichtungsassistent erneut öffnen', '✨ Open setup wizard again')),
+        h('p', { class: 'muted small' }, L('Zum Ausprobieren: sechs Beispielpersonen und rund 30 Tickets mit Verlauf aus den letzten Wochen. Im Team-Sync würden sie mit allen geteilt.', 'To try things out: six sample people and about 30 tickets with history from recent weeks. With team sync they would be shared with everyone.')),
+        h('button', { onclick: async (e: Event) => {
+          const { hasDemoData, loadDemoData } = await import('../db/demo');
+          if (await hasDemoData() && !(await confirmDialog(L('Beispieldaten nochmal laden?', 'Load sample data again?'), L('Sie wurden schon geladen. Es kommen weitere 30 Tickets dazu.', 'It is already loaded. Another 30 tickets will be added.'), L('Dazulegen', 'Add')))) return;
+          const b = e.currentTarget as HTMLButtonElement;
+          b.disabled = true;
+          b.textContent = L('Wird angelegt …', 'Creating …');
+          const n = await loadDemoData(s.user);
+          toast(L(`${n} Beispieltickets angelegt`, `${n} sample tickets created`));
+          location.hash = '#/dashboard';
+        } }, L('🧪 Beispieldaten laden', '🧪 Load sample data'))) : ''),
   );
 }

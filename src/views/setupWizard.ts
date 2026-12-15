@@ -45,6 +45,7 @@ export function openSetupWizard(again: boolean): void {
   let template: TemplateId = 'it';
   const data = { team: '', name: '', pin: '', prefix: 'A' };
   let joinedUser: User | null = null;
+  let withDemo = false;
 
   const steps: Record<Mode, string[]> = {
     new: ['start', 'team', 'template', 'device', 'cloud', 'design', 'done'],
@@ -113,6 +114,12 @@ export function openSetupWizard(again: boolean): void {
           template = t.id;
           void show();
         } }, h('strong', {}, t.name), h('span', { class: 'muted' }, t.desc)))),
+        h('label', { class: 'check' }, (() => {
+          const c = h('input', { type: 'checkbox' }) as HTMLInputElement;
+          c.checked = withDemo;
+          c.addEventListener('change', () => (withDemo = c.checked));
+          return c;
+        })(), h('span', {}, L('Mit Beispieldaten zum Ausprobieren starten (6 Personen, ~30 Tickets)', 'Start with sample data to try things out (6 people, ~30 tickets)'))),
         nav(async () => {
           await applyTemplate(template);
           const st = await getSettings();
@@ -121,6 +128,12 @@ export function openSetupWizard(again: boolean): void {
           joinedUser = u;
           setSession(u);
           data.prefix = await freePrefix();
+          if (withDemo) {
+            // Gerätekürzel vorher festlegen, damit die Beispieltickets passende Nummern bekommen
+            await registerDevice(data.prefix);
+            const { loadDemoData } = await import('../db/demo');
+            await loadDemoData(u);
+          }
         }, L('Anlegen', 'Create'))];
     } else if (step === 'cloud') {
       const status = h('p', { class: 'muted' }, getSyncStatus().folderName ? L(`Verbunden mit „${getSyncStatus().folderName}“`, `Connected to “${getSyncStatus().folderName}”`) : '');
@@ -202,7 +215,8 @@ export function openSetupWizard(again: boolean): void {
         h('p', { class: 'muted' }, L('Tickets, die auf diesem Gerät angelegt werden, heißen z. B. ', 'Tickets created on this device are called e.g. '), h('strong', { class: 'num' }, `${data.prefix}-1, ${data.prefix}-2 …`), L('. So entstehen nie doppelte Nummern, auch wenn mehrere Geräte gleichzeitig offline arbeiten.', '. This way numbers never collide, even if several devices work offline at the same time.')),
         h('label', { class: 'field' }, L('Kürzel (1–4 Zeichen)', 'Prefix (1–4 characters)'), inp),
         nav(async () => {
-          const taken = new Set((await db.devices.toArray()).map((d) => d.uid));
+          const mine = (await db.meta.get('devicePrefix'))?.value;
+          const taken = new Set((await db.devices.toArray()).map((d) => d.uid).filter((u) => u !== mine));
           const p = inp.value.trim().toUpperCase();
           if (!p) return false;
           if (taken.has(p) && !confirm(L(`Das Kürzel ${p} wird schon von einem anderen Gerät benutzt. Trotzdem verwenden (nur wenn es dieses Gerät ist)?`, `Prefix ${p} is already used by another device. Use anyway (only if it is this device)?`))) return false;

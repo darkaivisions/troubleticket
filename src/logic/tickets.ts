@@ -1,6 +1,7 @@
 // Einzige Schreibstelle für Tickets. Jede Änderung erzeugt einen Eintrag in der Aktivität (events)
 // und stößt die Regel-Engine an.
 import { L } from '../i18n';
+import { clock, nowIso } from './clock';
 import { db, newUid, type AppDB, type Change, type Priority, type Rule, type Ticket, type TicketEvent, type TicketType, type User, type Workflow } from '../db/schema';
 import { getSettings } from '../db/seed';
 import { dispatch, newChain, type Chain } from './rules';
@@ -29,7 +30,6 @@ export async function loadEnv(d: AppDB = db): Promise<Env> {
 export const workflowOf = (env: Pick<Env, 'types' | 'workflows'>, t: Pick<Ticket, 'typeUid'>) => env.workflows.get(env.types.get(t.typeUid)?.workflowUid ?? '');
 export const categoryIn = (env: Pick<Env, 'types' | 'workflows'>, t: Pick<Ticket, 'typeUid' | 'statusId'>) => statusOf(workflowOf(env, t), t.statusId)?.category ?? 'open';
 
-const nowIso = () => new Date().toISOString();
 
 // ---------- Ticketnummern: <Gerätekürzel>-<laufende Nummer> ----------
 
@@ -176,7 +176,7 @@ export async function setStatus(uid: string, to: string, actor: Actor, d: AppDB 
   if (!statusOf(wf, to)) throw new TicketError(L('Diesen Status gibt es im Workflow nicht.', 'This status does not exist in the workflow.'));
   const oldCat = categoryIn(env, before);
   const newCat = statusOf(wf, to)!.category;
-  const now = Date.now();
+  const now = clock.now();
   const at = new Date(now).toISOString();
   const settings = await getSettings(d);
   const next: Ticket = { ...before, ...extra, statusId: to, lastActivityAt: at };

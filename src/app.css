@@ -221,7 +221,7 @@ label.field > textarea { font-size: 14px; }
 .bcard:hover { border-color: color-mix(in srgb, var(--c) 50%, var(--line)); }
 .bcard.dragging { opacity: .45; }
 .bcard .bt { font-weight: 500; line-height: 1.35; }
-.bcard .row { gap: 6px; flex-wrap: nowrap; }
+.bcard .row { gap: 6px; flex-wrap: wrap; }
 
 /* Login */
 .login { max-width: 520px; margin: 8vh auto; display: grid; gap: 12px; }
@@ -367,3 +367,8 @@ dialog.palette li .ic { text-align: center; color: var(--text-2); }
 .wiz-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 18px; }
 dialog.tt-setup .theme-grid { margin-top: 8px; }
 .prefix-show { font-size: 18px; padding: 6px 0; }
+.bcol { min-width: 0; }
+.bcards { grid-template-columns: minmax(0, 1fr); }
+.bcard { min-width: 0; }
+.bcard .bt { overflow-wrap: anywhere; }
+.bcard .row > .spacer + * { flex: none; }

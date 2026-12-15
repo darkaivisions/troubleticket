@@ -3,6 +3,7 @@
 // Zeitbasierte Regeln (SLA, Stillstand, täglich) hinterlassen eine Markierung mit fester Kennung –
 // sie wird mitsynchronisiert, damit dieselbe Regel für dasselbe Ticket nicht mehrfach feuert.
 import { L } from '../i18n';
+import { clock } from './clock';
 import type { Action, AppDB, Change, Condition, Rule, Ticket, Trigger, TriggerKind, User } from '../db/schema';
 import { getSettings } from '../db/seed';
 import { slaInfo } from './sla';
@@ -93,7 +94,7 @@ export function fieldValue(t: Ticket, field: string, env: Env): unknown {
     case 'title': return t.title;
     case 'description': return t.description;
     case 'text': return `${t.title}\n${t.description}`;
-    case 'hoursOpen': return (Date.now() - Date.parse(t.createdAt)) / 3600_000;
+    case 'hoursOpen': return (clock.now() - Date.parse(t.createdAt)) / 3600_000;
   }
   if (field.startsWith('field.')) return t.fields?.[field.slice(6)];
   return undefined;
@@ -197,7 +198,7 @@ async function applyAction(a: Action, uid: string, rule: Rule, env: Env, d: AppD
       if (a.field === 'priority') await updateTicket(uid, { priority: Math.min(4, Math.max(1, Number(a.value) || 3)) as Ticket['priority'] }, actor, d, chain);
       else if (a.field === 'group') await updateTicket(uid, { groupUid: a.value || undefined }, actor, d, chain);
       else if (a.field === 'type' && env.types.has(a.value)) await updateTicket(uid, { typeUid: a.value }, actor, d, chain);
-      else if (a.field === 'dueInH') await updateTicket(uid, { dueAt: new Date(Date.now() + Number(a.value) * 3600_000).toISOString() }, actor, d, chain);
+      else if (a.field === 'dueInH') await updateTicket(uid, { dueAt: new Date(clock.now() + Number(a.value) * 3600_000).toISOString() }, actor, d, chain);
       else if (a.field.startsWith('field.')) {
         const def = env.types.get(t.typeUid)?.fields.find((f) => f.id === a.field.slice(6));
         const v = def?.kind === 'checkbox' ? a.value === 'true' : def?.kind === 'number' ? Number(a.value) : a.value;
